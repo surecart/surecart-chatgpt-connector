@@ -26,8 +26,11 @@ SureCart > Settings > AI Assistants > Connect your AI > ChatGPT shows the server
 
 ## Development
 
+Conventions, git rules, the release process and the manual test flow are in [CLAUDE.md](CLAUDE.md).
+
 ```bash
 composer install
+vendor/bin/phpcs
 ```
 
 Build the zip to share (production dependencies, patch applied):

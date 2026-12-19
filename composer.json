@@ -8,8 +8,18 @@
 		"wp-media/mcp-oauth": "dev-main#60f23e9",
 		"cweagans/composer-patches": "^1.7"
 	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"wp-coding-standards/wpcs": "^3.1.0"
+	},
 	"replace": {
 		"wordpress/mcp-adapter": "*"
+	},
+	"autoload": {
+		"psr-4": {
+			"SureCartChatGPTConnector\\": "src/"
+		}
 	},
 	"repositories": [
 		{
@@ -24,11 +34,10 @@
 		"optimize-autoloader": true,
 		"sort-packages": true,
 		"allow-plugins": {
-			"cweagans/composer-patches": true
+			"cweagans/composer-patches": true,
+			"dealerdirect/phpcodesniffer-composer-installer": true
 		}
 	},
-	"minimum-stability": "dev",
-	"prefer-stable": true,
 	"extra": {
 		"patches": {
 			"wp-media/mcp-oauth": {
@@ -36,5 +45,7 @@
 			}
 		},
 		"composer-exit-on-patch-failure": true
-	}
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }

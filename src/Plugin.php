@@ -48,10 +48,10 @@ class Plugin {
 		}
 
 		// ChatGPT only: other apps are refused before the consent screen, not merely warned about.
-		add_filter( 'wpmedia_mcp_oauth_trusted_publishers', array( __CLASS__, 'trust_chatgpt' ) );
+		add_filter( 'wpmedia_mcp_oauth_trusted_publishers', [ __CLASS__, 'trust_chatgpt' ] );
 		add_filter( 'wpmedia_mcp_oauth_allow_untrusted_providers', '__return_false' );
-		add_filter( 'redirect_canonical', array( __CLASS__, 'keep_oauth_urls' ) );
-		add_filter( 'surecart/mcp/chatgpt_connector', array( __CLASS__, 'describe_for_surecart' ) );
+		add_filter( 'redirect_canonical', [ __CLASS__, 'keep_oauth_urls' ] );
+		add_filter( 'surecart/mcp/chatgpt_connector', [ __CLASS__, 'describe_for_surecart' ] );
 
 		Bootstrap::instance();
 	}
@@ -62,9 +62,9 @@ class Plugin {
 	 * @return array
 	 */
 	public static function describe_for_surecart() {
-		return array(
+		return [
 			'server_url' => self::server_url(),
-		);
+		];
 	}
 
 	/**
@@ -127,12 +127,12 @@ class Plugin {
 	 * @return array
 	 */
 	public static function trust_chatgpt() {
-		return array(
-			'chatgpt' => array(
-				'client_ids' => array( self::CHATGPT_CLIENT_ID ),
+		return [
+			'chatgpt' => [
+				'client_ids' => [ self::CHATGPT_CLIENT_ID ],
 				'host'       => 'chatgpt.com',
-			),
-		);
+			],
+		];
 	}
 
 	/**

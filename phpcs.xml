@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="SureCart Connector for ChatGPT">
+	<description>SureCart's coding standard (surecart-wp/phpcs.xml), plus PHP 7.4 compatibility.</description>
+
+	<file>.</file>
+	<arg name="extensions" value="php" />
+	<arg value="sp" />
+
+	<exclude-pattern>vendor</exclude-pattern>
+	<exclude-pattern>build</exclude-pattern>
+
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter" />
+	<rule ref="Generic.Commenting.Todo" />
+	<rule ref="Squiz.WhiteSpace.SuperfluousWhitespace" />
+
+	<rule ref="WordPress-Core">
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax.Found" />
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase" />
+		<exclude name="Squiz.Commenting.FileComment" />
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName" />
+		<exclude name="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid" />
+		<exclude name="Squiz.PHP.CommentedOutCode.Found" />
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="string" value="surecart-chatgpt-connector" />
+		</properties>
+	</rule>
+
+	<rule ref="WordPress-Extra" />
+	<rule ref="WordPress-Docs" />
+
+	<!-- Requires PHP: 7.4 in the plugin header. -->
+	<rule ref="PHPCompatibilityWP" />
+	<config name="testVersion" value="7.4-" />
+</ruleset>

@@ -22,15 +22,15 @@ class SettingsPage {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'plugin_action_links_' . plugin_basename( SURECART_CHATGPT_CONNECTOR_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( SURECART_CHATGPT_CONNECTOR_FILE ), [ $this, 'action_links' ] );
 
 		if ( Plugin::surecart_shows_setup() ) {
 			return;
 		}
 
-		add_action( 'admin_menu', array( $this, 'add_menu' ), 20 );
-		add_action( 'admin_head', array( $this, 'hide_menu_item' ) );
-		add_filter( 'submenu_file', array( $this, 'highlight_settings' ), 10, 2 );
+		add_action( 'admin_menu', [ $this, 'add_menu' ], 20 );
+		add_action( 'admin_head', [ $this, 'hide_menu_item' ] );
+		add_filter( 'submenu_file', [ $this, 'highlight_settings' ], 10, 2 );
 	}
 
 	/**
@@ -58,7 +58,7 @@ class SettingsPage {
 			__( 'ChatGPT', 'surecart-chatgpt-connector' ),
 			'manage_options',
 			self::SLUG,
-			array( $this, 'render' )
+			[ $this, 'render' ]
 		);
 	}
 
@@ -110,23 +110,23 @@ class SettingsPage {
 	public function checks() {
 		$reason = Plugin::inactive_reason();
 
-		return array(
-			array(
+		return [
+			[
 				'label' => __( 'Site is served over HTTPS', 'surecart-chatgpt-connector' ),
 				'ok'    => 0 === strpos( Plugin::server_url(), 'https://' ),
 				'help'  => __( 'ChatGPT only connects to public HTTPS sites. Local sites need a tunnel.', 'surecart-chatgpt-connector' ),
-			),
-			array(
+			],
+			[
 				'label' => __( 'MCP Adapter plugin is active', 'surecart-chatgpt-connector' ),
 				'ok'    => 'no_mcp_adapter' !== $reason,
 				'help'  => __( 'Install and activate the MCP Adapter plugin from SureCart > Settings > AI Assistants.', 'surecart-chatgpt-connector' ),
-			),
-			array(
+			],
+			[
 				'label' => __( 'SureCart abilities are turned on', 'surecart-chatgpt-connector' ),
 				'ok'    => (bool) get_option( 'surecart_mcp_abilities_enabled', true ),
 				'help'  => __( 'Turn them on in SureCart > Settings > AI Assistants.', 'surecart-chatgpt-connector' ),
-			),
-		);
+			],
+		];
 	}
 
 	/**

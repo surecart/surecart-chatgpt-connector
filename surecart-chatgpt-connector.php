@@ -25,8 +25,6 @@ if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/src/Plugin.php';
-require_once __DIR__ . '/src/SettingsPage.php';
 
 // Priority -1 so the OAuth library's own plugins_loaded@0 wiring sees our filters.
-add_action( 'plugins_loaded', array( SureCartChatGPTConnector\Plugin::class, 'boot' ), -1 );
+add_action( 'plugins_loaded', [ SureCartChatGPTConnector\Plugin::class, 'boot' ], -1 );
