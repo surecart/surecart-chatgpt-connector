@@ -2,7 +2,7 @@
 Requires at least: 6.9
 Requires PHP: 7.4
 Requires Plugins: surecart
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPL-3.0-or-later
 
 Connect ChatGPT to your SureCart store, so it can look up and manage products, orders, customers and more.
@@ -27,5 +27,5 @@ patches/mcp-oauth-accept-none-in-supported-auth-methods.patch: ChatGPT's client 
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 * First version.

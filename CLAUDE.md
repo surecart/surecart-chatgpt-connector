@@ -71,7 +71,7 @@ ChatGPT ──POST /wp-json/mcp/mcp-oauth-server──▶ 401 + WWW-Authenticate
 - **Never commit or push without the user's explicit request.** Always ask for a review before committing.
 - **Never add `Co-Authored-By` lines to commit messages.** Commits use the developer's git account only.
 - Mention the Linear issue (`SUR-xxxx`) in commit messages and PR descriptions.
-- **Don't create tags or releases unless asked.** The plugin is being tested with the SureCart customer first. `v1.0.0` is tagged only after they approve it.
+- **Don't create tags or releases unless asked.**
 
 ## Releasing
 
