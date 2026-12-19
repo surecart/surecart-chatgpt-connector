@@ -1,0 +1,31 @@
+=== SureCart Connector for ChatGPT ===
+Requires at least: 6.9
+Requires PHP: 7.4
+Requires Plugins: surecart
+Stable tag: 0.1.0
+License: GPL-3.0-or-later
+
+Connect ChatGPT to your SureCart store, so it can look up and manage products, orders, customers and more.
+
+== Description ==
+
+ChatGPT's connectors sign in with OAuth 2.1, which WordPress does not offer yet. This plugin adds that sign-in to the MCP Adapter, for ChatGPT only, so it can use the SureCart abilities you have turned on in SureCart > Settings > AI Assistants.
+
+It is a bridge. When the MCP Adapter or WordPress core ships its own OAuth server, this plugin steps aside, and you can deactivate it.
+
+Requirements: SureCart with AI Assistants turned on, the MCP Adapter plugin, and a public HTTPS site.
+
+Setup: go to SureCart > Settings > AI Assistants, start Connect your AI and choose ChatGPT. On SureCart versions without that step, the plugin's Settings link on the Plugins screen opens its own setup page instead.
+
+== Development ==
+
+OAuth comes from wp-media/mcp-oauth (GPL), installed with Composer and pinned to one commit. Run `composer install --no-dev` before zipping; ship `vendor/`.
+
+The MCP Adapter itself is not bundled (`replace` in composer.json); the active MCP Adapter plugin provides it.
+
+patches/mcp-oauth-accept-none-in-supported-auth-methods.patch: ChatGPT's client document asks for `private_key_jwt` but also lists `none` as supported. The library only accepted `none`, so it turned ChatGPT away. Drop the patch once upstream accepts it.
+
+== Changelog ==
+
+= 0.1.0 =
+* First version.

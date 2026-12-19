@@ -1,0 +1,40 @@
+{
+	"name": "surecart/surecart-chatgpt-connector",
+	"description": "Connect ChatGPT to a SureCart store over MCP with OAuth 2.1.",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"require": {
+		"php": ">=7.4",
+		"wp-media/mcp-oauth": "dev-main#60f23e9",
+		"cweagans/composer-patches": "^1.7"
+	},
+	"replace": {
+		"wordpress/mcp-adapter": "*"
+	},
+	"repositories": [
+		{
+			"type": "vcs",
+			"url": "https://github.com/wp-media/mcp-oauth"
+		}
+	],
+	"config": {
+		"platform": {
+			"php": "7.4"
+		},
+		"optimize-autoloader": true,
+		"sort-packages": true,
+		"allow-plugins": {
+			"cweagans/composer-patches": true
+		}
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"extra": {
+		"patches": {
+			"wp-media/mcp-oauth": {
+				"Accept CIMD clients that list none among supported token auth methods (ChatGPT)": "patches/mcp-oauth-accept-none-in-supported-auth-methods.patch"
+			}
+		},
+		"composer-exit-on-patch-failure": true
+	}
+}

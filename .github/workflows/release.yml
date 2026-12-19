@@ -1,0 +1,27 @@
+name: Build plugin zip
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer:v2
+      - run: bash bin/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surecart-chatgpt-connector
+          path: build/surecart-chatgpt-connector.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$GITHUB_REF_NAME" build/surecart-chatgpt-connector.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
