@@ -2,7 +2,7 @@
 Requires at least: 6.9
 Requires PHP: 7.4
 Requires Plugins: surecart
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-3.0-or-later
 
 Connect ChatGPT to your SureCart store, so it can look up and manage products, orders, customers and more.
@@ -26,6 +26,10 @@ The MCP Adapter itself is not bundled (`replace` in composer.json); the active M
 patches/mcp-oauth-accept-none-in-supported-auth-methods.patch: ChatGPT's client document asks for `private_key_jwt` but also lists `none` as supported. The library only accepted `none`, so it turned ChatGPT away. Drop the patch once upstream accepts it.
 
 == Changelog ==
+
+= 1.0.1 =
+* New: The setup page now checks that ChatGPT can find your site's sign-in page, and tells you when your host blocks it.
+* Fix: The setup steps pointed to a ChatGPT screen that no longer exists. They now use Plugins > Add > Add custom MCP server.
 
 = 1.0.0 =
 * First version.

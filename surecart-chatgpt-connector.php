@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SureCart Connector for ChatGPT
  * Description: Lets ChatGPT connect to your SureCart store over MCP, signing in with OAuth 2.1.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: SureCart
  * Author URI: https://surecart.com
  * License: GPL-3.0-or-later
@@ -18,7 +18,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'SURECART_CHATGPT_CONNECTOR_FILE', __FILE__ );
-define( 'SURECART_CHATGPT_CONNECTOR_VERSION', '1.0.0' );
+define( 'SURECART_CHATGPT_CONNECTOR_VERSION', '1.0.1' );
 
 if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 	return;
