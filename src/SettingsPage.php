@@ -110,7 +110,7 @@ class SettingsPage {
 	public function checks() {
 		$reason = Plugin::inactive_reason();
 
-		return [
+		$checks = [
 			[
 				'label' => __( 'Site is served over HTTPS', 'surecart-chatgpt-connector' ),
 				'ok'    => 0 === strpos( Plugin::server_url(), 'https://' ),
@@ -127,6 +127,36 @@ class SettingsPage {
 				'help'  => __( 'Turn them on in SureCart > Settings > AI Assistants.', 'surecart-chatgpt-connector' ),
 			],
 		];
+
+		// Without the OAuth server these addresses are not served at all, and the row above already says why.
+		if ( '' === $reason ) {
+			$checks[] = [
+				'label' => __( 'ChatGPT can find the sign-in page', 'surecart-chatgpt-connector' ),
+				'ok'    => $this->discovery_reachable(),
+				'help'  => __( 'This site did not answer at the /.well-known/ addresses ChatGPT reads first, so ChatGPT will say it could not discover the OAuth settings. Some hosts block these addresses: ask your host to let them reach WordPress. Tools > Site Health has more detail.', 'surecart-chatgpt-connector' ),
+			];
+		}
+
+		return $checks;
+	}
+
+	/**
+	 * Whether this site answers at both addresses ChatGPT reads to find the sign-in page.
+	 *
+	 * Asked from the server to itself, so a block that only applies to outside visitors is not seen.
+	 *
+	 * @return bool
+	 */
+	private function discovery_reachable() {
+		foreach ( [ 'oauth-protected-resource', 'oauth-authorization-server' ] as $document ) {
+			$response = wp_safe_remote_get( home_url( '/.well-known/' . $document ), [ 'timeout' => 5 ] );
+
+			if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( json_decode( wp_remote_retrieve_body( $response ), true ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -166,23 +196,14 @@ class SettingsPage {
 					</li>
 				<?php endforeach; ?>
 			</ul>
-			<p class="description">
-				<?php
-				printf(
-					/* translators: %s: Site Health screen URL. */
-					wp_kses_post( __( 'Some hosts block the <code>/.well-known/</code> addresses ChatGPT uses to find the sign-in page. <a href="%s">Site Health</a> checks this.', 'surecart-chatgpt-connector' ) ),
-					esc_url( admin_url( 'site-health.php' ) )
-				);
-				?>
-			</p>
 
 			<h2><?php esc_html_e( 'Server URL', 'surecart-chatgpt-connector' ); ?></h2>
 			<p><input type="text" class="large-text code" readonly value="<?php echo esc_attr( Plugin::server_url() ); ?>" onclick="this.select()"></p>
 
 			<h2><?php esc_html_e( 'Add it to ChatGPT', 'surecart-chatgpt-connector' ); ?></h2>
 			<ol>
-				<li><?php esc_html_e( 'In ChatGPT, open Settings > Apps & Connectors. On a Business workspace, an admin may need to allow custom connectors (developer mode) first.', 'surecart-chatgpt-connector' ); ?></li>
-				<li><?php esc_html_e( 'Create a connector, paste the server URL above, and leave Authentication set to OAuth.', 'surecart-chatgpt-connector' ); ?></li>
+				<li><?php esc_html_e( 'In ChatGPT, open Plugins, then choose Add > Add custom MCP server. On a Business workspace, an admin may need to allow custom MCP servers first.', 'surecart-chatgpt-connector' ); ?></li>
+				<li><?php esc_html_e( 'Give it a name, paste the server URL above into Server URL, and leave Authentication set to OAuth.', 'surecart-chatgpt-connector' ); ?></li>
 				<li><?php esc_html_e( 'ChatGPT opens your site. Log in as the WordPress user ChatGPT should act as, then approve the connection.', 'surecart-chatgpt-connector' ); ?></li>
 			</ol>
 
