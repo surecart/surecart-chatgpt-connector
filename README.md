@@ -7,7 +7,7 @@ It is a bridge for [SUR-6378](https://linear.app/surecart/issue/SUR-6378). When 
 ## Requirements
 
 - SureCart, connected to a store, with AI Assistants turned on
-- The MCP Adapter plugin, active
+- The MCP Adapter plugin, 0.6.0 or newer, active
 - A public HTTPS site (ChatGPT can't reach `.local` sites; use a tunnel to test)
 
 ## Setup
@@ -21,7 +21,15 @@ SureCart > Settings > AI Assistants > Connect your AI > ChatGPT shows the server
 - `patches/mcp-oauth-accept-none-in-supported-auth-methods.patch`: ChatGPT's document asks for `private_key_jwt` but lists `none` as supported. The library only accepted `none`, so it refused ChatGPT. Drop the patch once upstream accepts it.
 - `redirect_canonical` is turned off for the OAuth URLs: on sites whose permalinks end in `/`, WordPress otherwise 301s `/.well-known/oauth-*` to a slashed URL.
 - The MCP Adapter is not bundled (`replace` in `composer.json`); the active MCP Adapter plugin provides it.
-- The plugin fills SureCart's `surecart/mcp/chatgpt_connector` filter with its server URL.
+- The plugin fills SureCart's `surecart/mcp/chatgpt_connector` filter with its server URL and the discovery addresses to check.
+- ChatGPT reaches SureCart's abilities only (`src/AbilityScope.php`). To allow another plugin's, add its namespace. SureCart's switches don't cover those abilities; the approving user's capabilities still do:
+
+  ```php
+  add_filter( 'surecart_chatgpt_connector_ability_namespaces', function ( $namespaces ) {
+      $namespaces[] = 'my-plugin'; // The part of the ability name before the slash.
+      return $namespaces;
+  } );
+  ```
 - What ChatGPT can do follows SureCart's AI Assistants switches (read, edit, delete) and the approving user's capabilities.
 
 ## Development
