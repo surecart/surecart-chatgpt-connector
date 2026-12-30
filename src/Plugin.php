@@ -23,6 +23,16 @@ class Plugin {
 	const CHATGPT_CLIENT_ID = 'https://chatgpt.com/oauth/client.json';
 
 	/**
+	 * The OAuth library's MCP server, which only ChatGPT reaches.
+	 */
+	const SERVER_ID = 'mcp-oauth-server';
+
+	/**
+	 * The oldest MCP Adapter that has the tool call filters and states its version on the class.
+	 */
+	const MIN_ADAPTER_VERSION = '0.6.0';
+
+	/**
 	 * Why the OAuth server is not running, or empty when it is.
 	 *
 	 * @var string One of '', 'native_oauth', 'no_mcp_adapter'.
@@ -42,7 +52,8 @@ class Plugin {
 			return;
 		}
 
-		if ( ! class_exists( McpAdapter::class ) ) {
+		// Without the adapter's tool call filters, ChatGPT would reach every plugin's abilities.
+		if ( ! self::has_supported_adapter() ) {
 			self::$inactive_reason = 'no_mcp_adapter';
 			return;
 		}
@@ -53,7 +64,21 @@ class Plugin {
 		add_filter( 'redirect_canonical', [ __CLASS__, 'keep_oauth_urls' ] );
 		add_filter( 'surecart/mcp/chatgpt_connector', [ __CLASS__, 'describe_for_surecart' ] );
 
+		( new AbilityScope() )->register();
+
 		Bootstrap::instance();
+	}
+
+	/**
+	 * Whether the loaded MCP Adapter runs the tool call filters AbilityScope relies on.
+	 *
+	 * Read from the class, not WP_MCP_VERSION: another plugin may have loaded an older copy.
+	 *
+	 * @return bool
+	 */
+	private static function has_supported_adapter() {
+		return defined( McpAdapter::class . '::VERSION' )
+			&& version_compare( constant( McpAdapter::class . '::VERSION' ), self::MIN_ADAPTER_VERSION, '>=' );
 	}
 
 	/**
@@ -63,7 +88,20 @@ class Plugin {
 	 */
 	public static function describe_for_surecart() {
 		return [
-			'server_url' => self::server_url(),
+			'server_url'     => self::server_url(),
+			'discovery_urls' => self::discovery_urls(),
+		];
+	}
+
+	/**
+	 * The addresses ChatGPT reads to find the sign-in page.
+	 *
+	 * @return string[]
+	 */
+	public static function discovery_urls() {
+		return [
+			home_url( '/.well-known/oauth-protected-resource' ),
+			home_url( '/.well-known/oauth-authorization-server' ),
 		];
 	}
 
@@ -141,6 +179,6 @@ class Plugin {
 	 * @return string
 	 */
 	public static function server_url() {
-		return get_rest_url( null, 'mcp/mcp-oauth-server' );
+		return get_rest_url( null, 'mcp/' . self::SERVER_ID );
 	}
 }

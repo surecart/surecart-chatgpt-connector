@@ -117,9 +117,10 @@ class SettingsPage {
 				'help'  => __( 'ChatGPT only connects to public HTTPS sites. Local sites need a tunnel.', 'surecart-chatgpt-connector' ),
 			],
 			[
-				'label' => __( 'MCP Adapter plugin is active', 'surecart-chatgpt-connector' ),
+				/* translators: %s: version number. */
+				'label' => sprintf( __( 'MCP Adapter %s or newer is active', 'surecart-chatgpt-connector' ), Plugin::MIN_ADAPTER_VERSION ),
 				'ok'    => 'no_mcp_adapter' !== $reason,
-				'help'  => __( 'Install and activate the MCP Adapter plugin from SureCart > Settings > AI Assistants.', 'surecart-chatgpt-connector' ),
+				'help'  => __( 'Install and activate the MCP Adapter plugin from SureCart > Settings > AI Assistants, or update it if you already have it.', 'surecart-chatgpt-connector' ),
 			],
 			[
 				'label' => __( 'SureCart abilities are turned on', 'surecart-chatgpt-connector' ),
@@ -148,8 +149,8 @@ class SettingsPage {
 	 * @return bool
 	 */
 	private function discovery_reachable() {
-		foreach ( [ 'oauth-protected-resource', 'oauth-authorization-server' ] as $document ) {
-			$response = wp_safe_remote_get( home_url( '/.well-known/' . $document ), [ 'timeout' => 5 ] );
+		foreach ( Plugin::discovery_urls() as $url ) {
+			$response = wp_safe_remote_get( $url, [ 'timeout' => 5 ] );
 
 			if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( json_decode( wp_remote_retrieve_body( $response ), true ) ) ) {
 				return false;
@@ -220,7 +221,7 @@ class SettingsPage {
 				?>
 				<a href="<?php echo esc_url( $mcp_settings ); ?>"><?php esc_html_e( 'Change this in SureCart settings.', 'surecart-chatgpt-connector' ); ?></a>
 			</p>
-			<p class="description"><?php esc_html_e( 'ChatGPT is also limited to what the WordPress user who approved the connection is allowed to do.', 'surecart-chatgpt-connector' ); ?></p>
+			<p class="description"><?php esc_html_e( 'ChatGPT reaches SureCart only, not your other plugins, and is limited to what the WordPress user who approved the connection is allowed to do.', 'surecart-chatgpt-connector' ); ?></p>
 
 			<h2><?php esc_html_e( 'Disconnect', 'surecart-chatgpt-connector' ); ?></h2>
 			<p>

@@ -26,6 +26,7 @@ ChatGPT ──POST /wp-json/mcp/mcp-oauth-server──▶ 401 + WWW-Authenticate
   - makes ChatGPT the only trusted client and refuses all other clients
   - stops canonical redirects on the OAuth URLs
   - fills SureCart's filter
+- **`src/AbilityScope.php`** keeps ChatGPT to the `surecart/` abilities, on our server only. It filters the adapter's tool calls, which needs MCP Adapter 0.6.0; on an older one the plugin stays off rather than run unrestricted.
 - **`src/SettingsPage.php`** provides the fallback setup page plus the Settings link on the Plugins screen.
 - **`vendor/wp-media/mcp-oauth`** does all the OAuth work: discovery, authorize/consent/token/revoke, JWT tokens, CIMD fetching, and the `mcp-oauth-server` MCP server. It is pinned to one commit in `composer.json`.
 - **MCP Adapter:** the active `mcp-adapter` plugin provides it. It is **not bundled** (`replace` in `composer.json`), so the site's adapter is the only copy.
@@ -33,7 +34,7 @@ ChatGPT ──POST /wp-json/mcp/mcp-oauth-server──▶ 401 + WWW-Authenticate
 
 ### SureCart coupling
 
-- **The filter:** SureCart's `surecart/mcp/chatgpt_connector` filter ([surecart-wp#5066](https://github.com/surecart/surecart-wp/pull/5066)) takes `[ 'server_url' => ... ]`. When it's filled, choosing ChatGPT in SureCart > Settings > AI Assistants shows the server URL, the ChatGPT steps and an HTTPS warning. Setup UI belongs **there**, not in this plugin.
+- **The filter:** SureCart's `surecart/mcp/chatgpt_connector` filter ([surecart-wp#5066](https://github.com/surecart/surecart-wp/pull/5066)) takes `[ 'server_url' => ..., 'discovery_urls' => [ ... ] ]`. When it's filled, choosing ChatGPT in SureCart > Settings > AI Assistants shows the server URL, the ChatGPT steps, an HTTPS warning, and a warning when `discovery_urls` don't answer. Setup UI belongs **there**, not in this plugin.
 - **Detecting SureCart support:** `Plugin::surecart_shows_setup()` checks `method_exists( MCPSettings::class, 'chatgptConnector' )`.
   - On SureCart without that method, the plugin registers its own setup page (hidden from the menu, with Settings highlighted).
   - On SureCart with it, the Plugins-screen Settings link points to AI Assistants.
@@ -45,6 +46,9 @@ ChatGPT ──POST /wp-json/mcp/mcp-oauth-server──▶ 401 + WWW-Authenticate
   - Keep `wpmedia_mcp_oauth_allow_untrusted_providers` returning a real `false`. A non-boolean is ignored, and every client is then allowed.
   - Keep `trust_chatgpt()` *replacing* the publisher list, not adding to it. The library trusts Claude by default.
   - Adding a client is a product decision, not a code tweak.
+- **SureCart abilities only.**
+  - Refuse the call as well as hiding the ability from the list: ChatGPT can call a name it was never shown.
+  - SureCart's read, edit and delete switches don't cover other plugins' abilities, so widening the default would make "read only" untrue. Sites opt in with `surecart_chatgpt_connector_ability_namespaces`.
 - **Never edit `vendor/`.** Change the library with a patch in `patches/`, listed under `extra.patches` in `composer.json`. `composer-exit-on-patch-failure` makes a patch that no longer applies fail the install.
 - **PHP 7.4 minimum** (`Requires PHP` in the plugin header). Don't use PHP 8+ syntax or functions:
   - `str_contains`
@@ -102,7 +106,8 @@ There are no automated tests yet. Before declaring a change done, check this flo
 4. The same request with Claude's client ID (`https://claude.ai/oauth/mcp-oauth-client-metadata`) or any other URL returns **400**.
 5. Logged in, the consent screen shows ChatGPT as a **Verified publisher**. Allowing it redirects to ChatGPT with `code`, `state` and `iss`.
 6. Exchange the code at `/oauth/token`. The token works for MCP `initialize`, `tools/list` and `mcp-adapter-execute-ability`. Refresh works too.
-7. Delete the "ChatGPT" Application Password. The token now gets **401** "session has been revoked".
+7. With another plugin's public ability on the site, `mcp-adapter-discover-abilities` lists only `surecart/` names, and executing the other one by name returns an error.
+8. Delete the "ChatGPT" Application Password. The token now gets **401** "session has been revoked".
 
 A real ChatGPT test needs a public HTTPS URL, such as a tunnel. On a ChatGPT Business workspace, an admin may need to allow custom connectors (developer mode).
 
@@ -114,7 +119,7 @@ A real ChatGPT test needs a public HTTPS URL, such as a tunnel. On a ChatGPT Bus
    - `wpmedia_mcp_oauth_trusted_publishers`
    - `wpmedia_mcp_oauth_allow_untrusted_providers`
    - the `mcp_oauth_discovery` and `mcp_oauth_endpoint` query vars
-   - the `mcp/mcp-oauth-server` route
+   - the `mcp/mcp-oauth-server` route, whose server ID is `Plugin::SERVER_ID`
 
 ## Gotchas
 
